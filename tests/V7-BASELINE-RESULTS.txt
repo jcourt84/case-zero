@@ -1,0 +1,27 @@
+PASS initial menu contains all eight original cases
+PASS solution absent from menu
+PASS eight authored cases present
+PASS 600 deterministic generated cases pass structural validation
+PASS invalid critical references rejected
+PASS markup in author data rejected
+PASS collection deduplicates
+PASS branch interview choices persist
+PASS all queued reports return
+PASS incorrect lab answer rejected; correct interpretation recorded
+PASS lab source matching records correct answer
+PASS records authorization and retrieval
+PASS surveillance frame bookmarks
+PASS board link persists
+PASS prosecutor prerequisites
+PASS mock courtroom exercise
+PASS legacy scoring and career credit retained
+PASS achievement earned
+PASS challenge mode
+PASS new state validates
+PASS generated case and career history migrate on reload
+PASS slot restore
+PASS training mode overrides lab timing
+PASS V5 profile, XP, active run and notes retained
+PASS corrupt primary falls back to previous valid autosave
+PASS malformed save rejected
+All logic regressions passed. Real DOM, visual layout, browser audio and download/import interactions require manual checklist.

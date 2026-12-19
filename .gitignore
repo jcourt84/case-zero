@@ -2,3 +2,6 @@
 
 case-zero-save*.json
 case-zero-report*.json
+case-zero-*.json
+generated-*.json
+custom-*.json

@@ -1,0 +1,73 @@
+PASS case library contains eight original and four new cases
+PASS solution absent from menu
+PASS twelve authored cases present
+PASS 600 deterministic generated cases pass structural validation
+PASS invalid critical references rejected
+PASS markup in author data rejected
+PASS collection deduplicates
+PASS branch interview choices persist
+PASS all queued reports return
+PASS incorrect lab answer rejected; correct interpretation recorded
+PASS lab source matching records correct answer
+PASS records authorization and retrieval
+PASS surveillance frame bookmarks
+PASS board link persists
+PASS prosecutor prerequisites
+PASS mock courtroom exercise
+PASS legacy scoring and career credit retained
+PASS achievement earned
+PASS challenge mode
+PASS new state validates
+PASS generated case and career history migrate on reload
+PASS slot restore
+PASS training mode overrides lab timing
+PASS V5 profile, XP, active run and notes retained
+PASS corrupt primary falls back to previous valid autosave
+PASS malformed save rejected
+PASS initial dispatch offers
+PASS starting city clock
+PASS district travel and persistent visit count
+PASS dispatch defer
+PASS deferred dispatch returns
+PASS accept dispatch
+PASS capture overview and collected item
+PASS multiple active investigations
+PASS suspended investigation retains progress
+PASS restricted independent records absent
+PASS documented shared organization detected in two cases
+PASS cross-case hypothesis stored
+PASS background case lab completes
+PASS background partner review completes
+PASS partner report specific to documentation
+PASS case switch restores dossier and photos
+PASS authorized record indexed after retrieval
+PASS supported sufficient-information disposition rewards professionalism
+PASS dispatch resolved on closure
+PASS reputation exactly once per closure
+PASS day transition persists
+PASS city state validates
+PASS reload retains multiple dossiers, links and district
+PASS slot restores all dossiers
+PASS invalid parked case rejected
+PASS custom case remains playable with city layer
+PASS complete city/custom save valid
+PASS V7 profile, career, custom catalog and achievement preservation
+PASS V7 active investigation adopted without progress reset
+PASS legacy V7 slot migrates
+PASS complete backup restore preserves city and legacy slots
+PASS hub render city
+PASS hub render hq
+PASS hub render dispatch
+PASS hub render caseload
+PASS hub render cases
+PASS hub render intelligence
+PASS hub render connections
+PASS hub render units
+PASS hub render partners
+PASS hub render career
+PASS hub render generate
+PASS hub render creator
+PASS hub render saves
+PASS hub render tutorial
+PASS no normal hub solution text
+All V9 and legacy logic regressions passed. Real DOM, visual layout, browser audio, actual download/import and mobile interactions require manual testing.

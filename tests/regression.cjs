@@ -1,0 +1,132 @@
+// Developer-only regression harness. Node.js is not needed to play.
+// Uses a small DOM stub to exercise actual handlers and storage without a browser.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'..');
+const scripts=['cases.js','expand.js','citycases.js','engine7.js','engine9.js','game.js','immersive.js','edition7.js','edition9.js'];
+function session(initial={}){
+ const values=new Map(Object.entries(initial)),fields=new Map(),listeners=[];
+ function element(){return {innerHTML:'',textContent:'',value:'',checked:false,classList:{toggle(){},add(){}},appendChild(){},insertAdjacentHTML(_,html){this.innerHTML+=html},querySelector(){return element()},querySelectorAll(){return []},addEventListener(type,fn,capture){listeners.push({type,fn,capture})}}}
+ const app=element(),status=element(),doc={querySelector(s){if(s==='#app')return app;if(s==='#status')return status;if(!fields.has(s))fields.set(s,element());return fields.get(s)},body:element(),addEventListener(){},createElement:element};
+ const context=vm.createContext({document:doc,localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)},console,confirm:()=>true,alert:()=>{},setTimeout,clearTimeout,setInterval,clearInterval,queueMicrotask,Blob,URL,Math,Date,JSON});
+ const run=s=>vm.runInContext(s,context);
+ for(const f of scripts)vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
+ function click(action,five=false){let stopped=false;const b={dataset:five?{five:action}:{action}},ev={target:{closest:()=>b},stopImmediatePropagation:()=>{stopped=true}};for(const l of listeners.filter(l=>l.type==='click').sort((a,b)=>Number(!!b.capture)-Number(!!a.capture))){l.fn(ev);if(stopped)break}}
+ return {run,click,fields,values,app,doc}
+}
+function check(x,label){assert.ok(x,label);console.log('PASS '+label)}
+const s=session(),j=s.run;
+j('cmd9("screen:cases")');
+check((s.app.innerHTML.match(/class="casecard"/g)||[]).length===12,'case library contains eight original and four new cases');
+check(!s.app.innerHTML.includes(j('CASES[0].explain')),'solution absent from menu');
+check(j('CASES.length')===12,'twelve authored cases present');
+j('render=function(){}');
+for(let i=0;i<600;i++){
+ const a=j(`CZ7.generate("seed-${i}",CZ7.levels[${i}%4],CZ7.templates[${i}%5].type)`);
+ assert.equal(j(`CZ7.validateCase(${JSON.stringify(a)}).length`),0);
+ assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(j(`CZ7.generate("seed-${i}",CZ7.levels[${i}%4],CZ7.templates[${i}%5].type)`))));
+}
+check(true,'600 deterministic generated cases pass structural validation');
+check(j('CZ7.validateCase({...CZ7.generate("bad"),critical:["missing"]}).length')>0,'invalid critical references rejected');
+check(j('CZ7.validateCase({...CZ7.generate("bad"),title:"<script>"}).length')>0,'markup in author data rejected');
+j('start("midnight","career")');
+for(const id of ['glass','receipt','log','print','inventory','receipt'])s.click('collect:'+id);
+check(j('R().found.length')===5,'collection deduplicates');
+for(const id of ['mercer','carter','reed','mitchell']){s.click('ask:'+id+':0');s.click('ask:'+id+':1')}
+j('cmd7("branch:mercer:scope");cmd7("branch:mercer:reliability");cmd7("branch:mercer:corroborate")');
+check(j('R().v7.branches.length')===3,'branch interview choices persist');
+for(const id of ['glass','receipt','log','print','inventory'])s.click('lab:'+id);
+s.click('wait',true);
+check(j('R().labs.length')===5,'all queued reports return');
+j('cmd7("lab-answer:glass:guilt");cmd7("lab-answer:glass:limited")');
+check(j('R().v7.activities.length')===1,'incorrect lab answer rejected; correct interpretation recorded');
+j('cmd7("lab-match:glass:receipt");cmd7("lab-match:glass:glass")');check(j('R().v7.activities.includes("glass:match")'),'lab source matching records correct answer');
+s.doc.querySelector('#legal5').value='Scope limited to inventory';s.click('legal',true);s.click('authorize');s.click('digital');
+check(j('R().authorized&&R().digital'),'records authorization and retrieval');
+j('cmd7("bookmark");cmd7("frame-next");cmd7("bookmark")');
+check(j('R().v7.bookmarks.length')===2,'surveillance frame bookmarks');
+s.doc.querySelector('#a').value='Display glass';s.doc.querySelector('#b').value='Daniel Mercer';s.click('link');
+check(j('R().links.length')===1,'board link persists');
+s.doc.querySelector('#notes').value='Test notes';s.click('notes');
+s.doc.querySelector('#theory5').value='Administrative discrepancy';s.click('theory',true);
+j('cmd7("prosecutor")');check(j('R().v7.reviewed'),'prosecutor prerequisites');
+j('cmd7("hearing:0:1");cmd7("hearing:1:2");cmd7("hearing:2:1")');
+check(j('R().v7.hearing.length')===3,'mock courtroom exercise');
+s.doc.querySelector('#conclusion').value='insufficient';s.click('submit');
+check(j('R().result.score')===100&&j('state.xp')===100,'legacy scoring and career credit retained');
+check(j('state.achievements7.includes("career")'),'achievement earned');
+j('CZ7.addCase(CZ7.generate("persisted"));save();cmd7("slot-save:1");start(CZ7.catalog[0].id,"challenge")');
+check(j('R().mode')==='challenge','challenge mode');
+check(j('CZ7.stateErrors(state).length')===0,'new state validates');
+const copy=session(Object.fromEntries(s.values));
+check(copy.run('CZ7.catalog.length')===1&&copy.run('R().mode')==='challenge'&&copy.run('state.xp')===100,'generated case and career history migrate on reload');
+copy.run('render=function(){};cmd7("slot-load:1")');
+check(copy.run('state.xp')===100&&copy.run('R().result.score')===100,'slot restore');
+copy.run('start("archive","training")');
+check(copy.run('extra().difficulty')==='Casual','training mode overrides lab timing');
+const legacy={profile:'Jamie',xp:80,completed:['archive'],run:{id:'midnight',mode:'career',found:['glass'],labs:[],interviews:[],authorized:false,digital:false,links:[],notes:'Legacy note',steps:0,result:null,extra:{clock:5,spent:0,queue:{},custody:[],presented:[],positions:{},legal:'',theory:'',location:'HQ',difficulty:'Realistic'}},settings:{difficulty:'Realistic',sound:false,large:false,motion:true}};
+const old=session({'case-zero-v2':JSON.stringify(legacy)});
+check(old.run('state.profile')==='Jamie'&&old.run('state.xp')===80&&old.run('R().notes')==='Legacy note','V5 profile, XP, active run and notes retained');
+old.run('render=function(){}');old.click('collect:receipt');old.values.set('case-zero-v2','corrupt');const recovery=session(Object.fromEntries(old.values));
+check(recovery.run('R().found.includes("glass")')&&recovery.run('warning.includes("Recovered")'),'corrupt primary falls back to previous valid autosave');
+check(recovery.run('CZ7.stateErrors({...state,xp:-1}).length')>0,'malformed save rejected');
+// V9 acceptance tests — actual state mutation handlers, no browser needed.
+const city=session(),k=city.run;k('render=function(){}');
+check(k('state.city9.dispatch.filter(d=>d.status==="offered").length')===2,'initial dispatch offers');
+check(k('CZ9.clock(state).time')==='08:00','starting city clock');
+k('cmd9("travel:waterfront")');check(k('state.city9.location==="waterfront"&&state.city9.visits.waterfront===1&&state.city9.time===495'),'district travel and persistent visit count');
+k('cmd9("defer:harbor-art")');check(k('state.city9.dispatch.find(d=>d.id==="harbor-art").status')==='deferred','dispatch defer');
+k('cmd9("wait:60")');check(k('state.city9.dispatch.find(d=>d.id==="harbor-art").status')==='offered','deferred dispatch returns');
+k('cmd9("accept:harbor-art")');check(k('R().id==="harbor-art"&&state.city9.dispatch.find(d=>d.id==="harbor-art").status==="accepted"'),'accept dispatch');
+city.click('collect:manifest');city.click('collect:receipt');city.click('lab:receipt');k('cmd9("partner:hayes");cmd9("delegate");cmd9("photo:overview");cmd9("photo:manifest")');
+check(k('R().city9.photos.length')===2,'capture overview and collected item');
+const first=k('R().city9.key');
+k('cmd9("accept:harbor-grant")');city.click('collect:grant');city.click('collect:register');
+check(k('CZ9.list(state).filter(r=>!r.result).length')===2,'multiple active investigations');
+check(k('CZ9.find(state,"'+first+'").found.includes("manifest")'),'suspended investigation retains progress');
+check(k('!CZ9.intelligence(state).some(row=>row.kind==="Authorized record")'),'restricted independent records absent');
+check(k('CZ9.connections(state).length')===1,'documented shared organization detected in two cases');
+k('const testPair=CZ9.connections(state)[0];CZ9.connect(state,testPair[0].file+":"+testPair[0].ref,testPair[1].file+":"+testPair[1].ref,"Compare sponsor records without assuming guilt.");save()');
+check(k('state.city9.links.length')===1,'cross-case hypothesis stored');
+k('cmd9("wait:30")');
+check(k('CZ9.find(state,"'+first+'").labs.includes("receipt")'),'background case lab completes');
+check(k('CZ9.find(state,"'+first+'").city9.task.status')==='ready','background partner review completes');
+check(k('CZ9.find(state,"'+first+'").city9.task.report.includes("Evidence documentation")'),'partner report specific to documentation');
+k('cmd9("resume:'+first+'")');check(k('R().id==="harbor-art"&&R().city9.photos.length===2'),'case switch restores dossier and photos');
+city.doc.querySelector('#legal5').value='Scoped conservation register';city.click('legal',true);city.click('authorize');city.click('digital');
+check(k('CZ9.intelligence(state).some(row=>row.kind==="Authorized record"&&row.file===R().city9.key)'),'authorized record indexed after retrieval');
+city.click('collect:schedule');city.click('collect:trace');for(const id of ['curator','porter','visitor']){city.click('ask:'+id+':0');city.click('ask:'+id+':1')}
+for(const id of ['manifest','schedule','trace'])city.click('lab:'+id);
+k('cmd9("wait:30")');city.doc.querySelector('#conclusion').value='insufficient';city.click('submit');
+check(k('R().result.parts[4]===30&&state.city9.reputation>50'),'supported sufficient-information disposition rewards professionalism');
+check(k('state.city9.dispatch.find(d=>d.id==="harbor-art").status')==='resolved','dispatch resolved on closure');
+const rep=k('state.city9.reputation');k('save();save()');check(k('state.city9.reputation')===rep,'reputation exactly once per closure');
+k('cmd9("district-case:harbor-deed");cmd9("wait:1440")');
+check(k('CZ9.clock(state).day===2'),'day transition persists');
+check(k('CZ7.stateErrors(state).length')===0,'city state validates');
+const reload=session(Object.fromEntries(city.values));reload.run('render=function(){}');
+check(reload.run('CZ9.list(state).length')===3&&reload.run('state.city9.links.length')===1&&reload.run('state.city9.location')==='waterfront','reload retains multiple dossiers, links and district');
+reload.run('cmd7("slot-save:2");cmd9("wait:60");cmd7("slot-load:2")');
+check(reload.run('CZ9.list(state).length')===3,'slot restores all dossiers');
+check(reload.run('CZ7.stateErrors({...state,city9:{...state.city9,files:[null]}}).length')>0,'invalid parked case rejected');
+reload.run('CZ7.addCase(CZ7.generate("city-custom"));save();start(CZ7.catalog[0].id,"standalone");save()');
+check(reload.run('CZ9.list(state).some(r=>r.id===CZ7.catalog[0].id)'),'custom case remains playable with city layer');
+check(reload.run('CZ7.stateErrors(state).length')===0,'complete city/custom save valid');
+// Explicit raw V7 save with generated case, achievement ledger and active V7 interactions.
+const generated=k('CZ7.generate("real-v7-migration")');
+const v7save={profile:'V7 Detective',xp:320,completed:['midnight','archive'],catalog7:[generated],settings:{difficulty:'Realistic',sound:false,large:false,motion:true,volume:35},achievements7:['career','creator','first-item'],run:{id:generated.id,mode:'career',found:['entry','form'],labs:['entry'],interviews:['p1:0'],authorized:false,digital:false,links:[],notes:'Retained V7 notebook',steps:0,result:null,extra:{clock:35,spent:10,queue:{},custody:['collected entry'],presented:[],positions:{},legal:'Scope note',theory:'Alternative',location:'HQ',difficulty:'Realistic'},v7:{branches:['p1:scope'],activities:['entry:match'],bookmarks:[],hearing:[],reviewed:false,frame:0}}};
+const mig=session({'case-zero-v2':JSON.stringify(v7save),'case-zero-v2-slot-3':JSON.stringify(v7save)});
+check(mig.run('state.profile==="V7 Detective"&&state.xp===320&&state.completed.length===2&&CZ7.catalog.length===1&&state.achievements7.includes("creator")'),'V7 profile, career, custom catalog and achievement preservation');
+check(mig.run('R().notes==="Retained V7 notebook"&&R().v7.branches.length===1&&R().extra.clock===35&&!!R().city9.key'),'V7 active investigation adopted without progress reset');
+mig.run('render=function(){};cmd7("slot-load:3")');
+check(mig.run('R().notes==="Retained V7 notebook"&&state.city9.version===9'),'legacy V7 slot migrates');
+const currentCity=mig.run('JSON.parse(JSON.stringify(state))');
+mig.run('cmd9("wait:60")');
+mig.run('replaceState('+JSON.stringify(currentCity)+',{1:'+JSON.stringify(currentCity)+',2:null,3:'+JSON.stringify(v7save)+'})');
+check(mig.run('state.city9.time===480&&!!CZ7.readJSON(KEY+"-slot-1")&&!!CZ7.readJSON(KEY+"-slot-3")'),'complete backup restore preserves city and legacy slots');
+const ui=session();
+for(const screen of ['city','hq','dispatch','caseload','cases','intelligence','connections','units','partners','career','generate','creator','saves','tutorial']){
+ ui.run('cmd9("screen:'+screen+'")');
+ check(ui.app.innerHTML.length>400,'hub render '+screen);
+}
+check(!ui.app.innerHTML.includes(ui.run('CASES[8].explain')),'no normal hub solution text');
+console.log('All V9 and legacy logic regressions passed. Real DOM, visual layout, browser audio, actual download/import and mobile interactions require manual testing.');
