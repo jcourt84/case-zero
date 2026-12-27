@@ -1,0 +1,3 @@
+PASS all 29 unique relative asset references returned HTTP 200 and matched local bytes under a project subdirectory.
+PASS original case definitions and gameplay engine files match V13.
+PASS all JavaScript and test scripts syntax-checked.

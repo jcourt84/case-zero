@@ -65,6 +65,8 @@ function stateErrors(s,includeCatalog=true,skipCity=false){
  if(s.settings&&(!['Casual','Realistic','Expert'].includes(s.settings.difficulty)||s.settings.volume!==undefined&&(!Number.isFinite(s.settings.volume)||s.settings.volume<0||s.settings.volume>100)))return ['Invalid difficulty.'];
  if(s.achievements7&&(!Array.isArray(s.achievements7)||s.achievements7.some(x=>typeof x!=='string')))return ['Invalid achievements.'];
  if(s.city9&&!skipCity&&typeof globalThis.CZ9!=='undefined'){const err=globalThis.CZ9.validate(s);if(err.length)return err;}
+ if(typeof globalThis.CZ12!=='undefined'&&!skipCity){const err=CZ12.validateAcademy(s);if(err.length)return err;}
+ if(typeof globalThis.CZ13!=='undefined'&&!skipCity){const err=CZ13.validateCareer(s);if(err.length)return err;}
  const r=s.run;if(!r)return [];
  const c=all.find(c=>c.id===r.id);if(!c||!modes.includes(r.mode)||!['found','labs','interviews','links'].every(k=>Array.isArray(r[k]))||typeof r.notes!=='string'||r.notes.length>20000)return ['Invalid active investigation.'];
  const found=c.evidence.map(e=>e.id);if(!uniq(r.found)||!uniq(r.labs)||!uniq(r.interviews)||r.found.some(i=>!found.includes(i))||r.labs.some(i=>!r.found.includes(i))||r.interviews.some(i=>!c.people.some(p=>i===p[0]+':0'||i===p[0]+':1'))||typeof r.authorized!=='boolean'||typeof r.digital!=='boolean'||(r.digital&&!r.authorized))return ['Invalid evidence or interview progress.'];
@@ -73,6 +75,9 @@ function stateErrors(s,includeCatalog=true,skipCity=false){
  const e=r.extra;if(e&&(!Number.isFinite(e.clock)||e.clock<0||!Number.isFinite(e.spent)||e.spent<0||!e.queue||typeof e.queue!=='object'||Array.isArray(e.queue)||Object.entries(e.queue).some(([k,v])=>!r.found.includes(k)||!Number.isFinite(v))||!Array.isArray(e.custody)||e.custody.some(x=>typeof x!=='string')||!Array.isArray(e.presented)||e.presented.some(x=>!x||typeof x.person!=='string'||typeof x.id!=='string'||typeof x.text!=='string')||!e.positions||typeof e.positions!=='object'||Array.isArray(e.positions)||Object.values(e.positions).some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)||v<0||v>100))||typeof e.legal!=='string'||typeof e.theory!=='string'))return ['Invalid investigation activity.'];
  if(r.v7&&(!Array.isArray(r.v7.branches)||!Array.isArray(r.v7.activities)||!Array.isArray(r.v7.bookmarks)||!Array.isArray(r.v7.hearing)||r.v7.branches.some(x=>typeof x!=='string')||r.v7.activities.some(x=>typeof x!=='string')||r.v7.bookmarks.some(x=>!Number.isInteger(x)||x<0||x>2)||r.v7.hearing.some(x=>typeof x!=='string')||r.v7.frame!==undefined&&(!Number.isInteger(r.v7.frame)||r.v7.frame<0||r.v7.frame>2)))return ['Invalid V7 activity.'];
  if(s.achievements7&&(!Array.isArray(s.achievements7)||s.achievements7.some(x=>typeof x!=='string')))return ['Invalid achievements.'];
+ if(typeof globalThis.CZ12!=='undefined'){const err=CZ12.validateRun(c,r);if(err.length)return err;}
+ if(r.result?.recommendation!==undefined&&r.result.recommendation!=='insufficient'&&!c.people.some(p=>p[0]===r.result.recommendation))return ['Invalid recommendation.'];
+ if(typeof globalThis.CZ13!=='undefined'){const err=CZ13.validateRun(c,r);if(err.length)return err;}
  return [];
 }
 function adopt(s){const errors=stateErrors(s);if(errors.length)throw Error(errors.join(' '));syncCatalog(s.catalog7??catalog);s.catalog7=catalog.slice();return s}

@@ -1,0 +1,4 @@
+Real browser smoke test: NOT RUN (browser startup unavailable).
+Playwright is installed in the development environment, but the Chromium launcher points to a missing browser binary. The browser exited before the first page opened.
+The 209 integrated simulated-DOM checks are separate from real browser verification.
+Use the manual release checklist in a normal desktop/mobile browser; optional browser-smoke.cjs is included for developers with a working Playwright installation.

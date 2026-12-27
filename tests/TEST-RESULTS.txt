@@ -70,4 +70,141 @@ PASS hub render creator
 PASS hub render saves
 PASS hub render tutorial
 PASS no normal hub solution text
-All V9 and legacy logic regressions passed. Real DOM, visual layout, browser audio, actual download/import and mobile interactions require manual testing.
+PASS V10 default dashboard and grouped navigation
+PASS dashboard metrics and activity
+PASS V10 page renders overview
+PASS V10 page renders dispatch
+PASS V10 page renders caseload
+PASS V10 page renders cases
+PASS V10 page renders city
+PASS V10 page renders hq
+PASS V10 page renders units
+PASS V10 page renders intelligence
+PASS V10 page renders connections
+PASS V10 page renders partners
+PASS V10 page renders career
+PASS V10 page renders generate
+PASS V10 page renders creator
+PASS V10 page renders tutorial
+PASS V10 page renders saves
+PASS V10 library displays all authored cases
+PASS case library text search
+PASS clear filters restores case list
+PASS light appearance preference persists
+PASS dark appearance preference persists
+PASS empty case recommended next action is scene examination
+PASS active case has workflow navigation
+PASS workflow navigation goes to requested legacy section
+PASS dashboard resumes existing case
+PASS dashboard opens recommended case step
+PASS no answer on active V10 screen
+PASS academy navigation and lesson content
+PASS incorrect answer does not complete lesson
+PASS correct answer completes lesson once
+PASS guided training opens without XP
+PASS source ledger hides unknown information
+PASS scene has alternate viewpoint and hides solution
+PASS collection blocked prior to examination
+PASS inspection deduplicates time and documentation
+PASS examination, photo and collection persist without repeat time
+PASS documented item quality indicator
+PASS both viewpoints and magnification recorded
+PASS duplicate view photo blocked
+PASS both viewpoints cover all scene items
+PASS clarification requires initial account
+PASS advanced interview updates original interview progress
+PASS evidence-specific discussion uses documented item
+PASS unknown evidence cannot be presented
+PASS unauthorized records cannot be discussed
+PASS leading question reduces conversation rapport
+PASS acknowledging uncertainty improves rapport
+PASS interview transcript and no solution
+PASS ledger includes only collected item and two recorded accounts
+PASS unknown source comparison rejected
+PASS reversed duplicate comparison blocked
+PASS timeline entries reorder
+PASS advanced documentation validates in saved state
+PASS synthesis shows saved comparison without answer
+PASS other dossier has independent documentation
+PASS case switch retains synthesis and timeline
+PASS V12 reload retains documentation and academy
+PASS V12 slot restores timeline
+PASS invalid advanced reference rejected
+PASS invalid academy progress rejected
+PASS remove comparison and timeline entry
+PASS advanced training and academy do not grant career credit
+PASS V10 save with career credit and custom catalog preserved
+PASS synthesis fills blank legacy alternative theory
+PASS synthesis preserves existing board theory
+PASS authorized record and returned lab reports populate ledger
+PASS advanced workflow integrates with original prosecutor review
+PASS complete advanced case retains original scoring and career credit
+PASS closed advanced case validates
+PASS advanced workflows valid across all twelve authored cases
+PASS advanced workflow supports procedurally generated case
+PASS V13 digital lab locked before authorization
+PASS unretrieved record review rejected
+PASS post-case hearing unavailable on open case
+PASS authorization alone does not reveal packet
+PASS retrieval opens case-specific packet
+PASS digital lab does not display authored debrief
+PASS invalid comparison source rejected
+PASS digital note and source link stored
+PASS review updates without duplicate
+PASS packet search filters records
+PASS digital checklist marks complete
+PASS career file meets digital and documentation goals
+PASS certificate awarded once and focus persisted
+PASS unearned certificate rejected
+PASS conference flags incomplete disclosure
+PASS limitation requires note
+PASS unresolved disclosure blocks documentation readiness
+PASS complete conference assessment recorded
+PASS conference displays source review without answer leakage
+PASS V13 open case save valid
+PASS original scoring and recommendation preserved
+PASS post-case supported closure label reflects choice
+PASS incorrect hearing response does not complete prompt
+PASS hearing accepts correct responses only once
+PASS invalid testimony source rejected
+PASS completed hearing and professional review certificate
+PASS hearing and certificates do not alter original score or reputation
+PASS post-case review and career dashboard render
+PASS V13 reload retains digital, disclosure, hearing and focus
+PASS new case has independent digital state
+PASS backup slot restores certificates and hearing
+PASS malformed digital review rejected by save validator
+PASS invalid career focus rejected
+PASS V12 data survives V13 migration
+PASS all twelve authored cases support reviewed digital packets
+PASS generated investigation uses valid generic packet
+PASS practice files excluded from career digital milestones
+PASS V14 first-time welcome and guided action
+PASS V14 welcome identity and storage information
+PASS V14 welcome preserves catalog and conceals solutions
+PASS V14 first visit does not write a new save
+PASS V14 welcome library navigation
+PASS V14 onboarding routes to academy
+PASS V14 guided case opens in training mode without XP
+PASS V14 contextual scene guidance contains no answer
+PASS V14 return welcome offers resume without replacing run
+PASS V14 resume preserves file
+PASS V14 information route about
+PASS V14 information route privacy
+PASS V14 information route credits
+PASS V14 storage health checks valid local autosave
+PASS V14 storage diagnostic leaves no probe key
+PASS V14 storage health recognizes valid slot
+PASS V14 malformed slot diagnosed
+PASS V14 damaged save copy detected
+PASS V14 export retains compatible envelope and slots
+PASS V14 diagnostic export separates raw data from importable saves
+PASS V14 cross-tab advisory rendered
+PASS V14 advisory can be dismissed
+PASS V14 returning players bypass first-time welcome and preserve active file
+PASS V14 damaged startup offers recovery notice
+PASS V14 welcome does not overwrite unreadable local save
+PASS V14 migration retains V12 checks and dialogue from V13
+PASS V14 returning V13 closed file, records, XP and certificates preserved
+PASS V14 recognizes V13 backup slot
+All V14, V13 and legacy regression checks passed. Real browser layout and interaction testing still required.
